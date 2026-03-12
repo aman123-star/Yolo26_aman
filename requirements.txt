@@ -1,0 +1,31 @@
+# GPU (CUDA 12.1) - install with:
+# pip install -r requirements.txt
+# For torch with CUDA 12.1, use the index below (run first):
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# Core ML (install after torch from cu121 index)
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
+
+# YOLO26 and export
+ultralytics>=8.3.0
+
+# API
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+gunicorn>=21.0.0
+
+# Image processing (minimal CPU overhead)
+opencv-python-headless>=4.8.0
+numpy>=1.24.0,<2.0.0
+
+# Request handling
+python-multipart>=0.0.6
+
+# Export / inference (ONNX for export path; TensorRT runtime often via system CUDA)
+onnx>=1.15.0
+onnxruntime-gpu>=1.16.0
+
+# Optional: nvidia-tensorrt (if not using system TensorRT from CUDA installer)
+# nvidia-tensorrt>=8.6.0

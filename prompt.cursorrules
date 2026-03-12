@@ -1,0 +1,63 @@
+Cursor Project Prompt: High-Efficiency Eyewear Detection
+Context
+Build a production-ready FastAPI application for Lenskart warranty validation. The goal is to identify if an uploaded image contains eyewear with high accuracy and sub-50ms latency.
+
+Hardware Specifications
+GPU: NVIDIA T4 Tensor Core (16GB VRAM)
+
+CPU: Intel Xeon E5-2686 v4 (4 Cores)
+
+RAM: 15GB (High buff/cache availability)
+
+OS: Ubuntu/Linux (EC2 g4dn.xlarge)
+
+Requirements
+1. Model Selection & Optimization
+Use YOLO26-Nano (Classification) as the base model.
+
+Implement a script to export the model to TensorRT (.engine) with half=True (FP16) to leverage T4 Tensor Cores.
+
+Ensure the inference pipeline uses cuda and stream=True.
+
+2. API Implementation (app.py)
+Framework: FastAPI with Uvicorn/Gunicorn.
+
+Endpoint: POST /predict accepting an UploadFile.
+
+Processing: Use cv2 and numpy for image decoding to minimize CPU overhead on the Xeon v4.
+
+Logic: - Return is_eyewear (boolean), confidence (float), and status.
+
+status should be "approved" if confidence > 0.90, "review" otherwise.
+
+Performance: Log inference time in the response.
+
+3. Training/Fine-Tuning Script (train.py)
+Create a script to fine-tune yolo26n-cls.pt using a custom dataset.
+
+Optimize for the 15GB RAM by setting cache='ram'.
+
+Set workers=4 to match the CPU cores.
+
+4. Deployment (deploy.sh)
+Provide a bash script that:
+
+Installs NVIDIA drivers and CUDA 12.1.
+
+Sets up a Python virtual environment.
+
+Installs ultralytics, tensorrt, onnx, and fastapi.
+
+Configures a systemd service to run the API on port 80 using 3 Gunicorn workers.
+
+Project Structure
+app.py: FastAPI application.
+
+train.py: Fine-tuning and TensorRT export logic.
+
+requirements.txt: GPU-specific dependencies.
+
+deploy.sh: One-click EC2 setup script.
+
+Pro-Tip for Cursor:
+Once you paste this, tell Cursor: "Now, generate the code for each file based on these instructions. Start with requirements.txt ensuring torch is pulled from the CUDA 12.1 index."
