@@ -1,0 +1,21 @@
+{
+  "settings_version": "0.0.6",
+  "datasets_dir": "/Users/aman/Documents/Image_comparision_model/Yolo26_aman/datasets",
+  "weights_dir": "/Users/aman/Documents/Image_comparision_model/Yolo26_aman/weights",
+  "runs_dir": "/Users/aman/Documents/Image_comparision_model/Yolo26_aman/runs",
+  "uuid": "22c817fcdc2661946771dca4736964909a9086da8dbfc83490b386941a149805",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "hub": true,
+  "mlflow": true,
+  "neptune": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}
