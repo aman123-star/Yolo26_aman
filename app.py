@@ -60,14 +60,23 @@ def get_model():
 
 
 def decode_image(file_bytes: bytes) -> np.ndarray:
-    """Decode upload to numpy BGR (minimal CPU overhead with cv2)."""
+    """Decode upload to numpy BGR. Prefer cv2; fallback to PIL for e.g. .jpeg / iPhone images."""
     buf = np.frombuffer(file_bytes, dtype=np.uint8)
     img = cv2.imdecode(buf, cv2.IMREAD_COLOR)
-    if img is None:
-        log.warning("decode_image: cv2.imdecode failed (invalid or unsupported image)")
-        raise ValueError("Invalid image: could not decode")
-    log.debug("decode_image: decoded shape %s", getattr(img, "shape", None))
-    return img
+    if img is not None:
+        log.debug("decode_image: decoded with cv2 shape %s", getattr(img, "shape", None))
+        return img
+    # Fallback: PIL (handles more JPEG/HEIC variants and filenames like .jpeg)
+    try:
+        from PIL import Image
+        import io
+        pil_img = Image.open(io.BytesIO(file_bytes)).convert("RGB")
+        img = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+        log.info("decode_image: decoded with PIL shape %s", img.shape)
+        return img
+    except Exception as e:
+        log.warning("decode_image: cv2 and PIL failed: %s", e)
+        raise ValueError("Invalid image: could not decode") from e
 
 
 # Class name patterns that count as "eyewear" (case-insensitive)
@@ -211,15 +220,15 @@ async def predict(file: UploadFile = File(...)):
     status is "approved" when confidence is in (0.90, 0.99]; above 0.99 is "review" to avoid overconfident false approvals.
     """
     log.info("Request: filename=%r content_type=%s", file.filename, file.content_type)
-    if not file.content_type or not file.content_type.startswith("image/"):
-        log.warning("Rejected: not an image content_type=%s", file.content_type)
-        raise HTTPException(400, "Expected an image file")
-
+    # Accept any file (including no-extension or generic content_type); validate by decoding.
     try:
         raw = await file.read()
     except Exception as e:
         log.warning("Failed to read file: %s", e)
         raise HTTPException(400, f"Failed to read file: {e}") from e
+
+    if not raw:
+        raise HTTPException(400, "Empty file")
 
     log.info("Decoding image: size=%d bytes", len(raw))
     try:
